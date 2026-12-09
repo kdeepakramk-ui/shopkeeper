@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { useAuth } from "../hooks/use-auth";
+import { DocumentsPanel } from "../features/documents/DocumentsPanel";
 import { NetworkPanel } from "../features/network/NetworkPanel";
 import {
   addOrganizationMember,
@@ -169,7 +170,6 @@ export default function HomeScreen() {
       }
       if (isRegistering) {
         await register(email, password, displayName);
-        setIsRegistering(false);
       } else {
         await login(email, password);
       }
@@ -599,11 +599,18 @@ export default function HomeScreen() {
             ) : null}
 
             {selectedOrganization && accessToken ? (
-              <NetworkPanel
-                accessToken={accessToken}
-                key={selectedOrganization.id}
-                organization={selectedOrganization}
-              />
+              <>
+                <NetworkPanel
+                  accessToken={accessToken}
+                  key={`network-${selectedOrganization.id}`}
+                  organization={selectedOrganization}
+                />
+                <DocumentsPanel
+                  accessToken={accessToken}
+                  key={`documents-${selectedOrganization.id}`}
+                  organization={selectedOrganization}
+                />
+              </>
             ) : null}
 
             <Text style={styles.sectionTitle}>Create another business</Text>
@@ -667,17 +674,6 @@ export default function HomeScreen() {
                 {notice}
               </Text>
             ) : null}
-            {!isRegistering && !isRequestingReset ? (
-              <Pressable
-                accessibilityRole="button"
-                disabled={loading || !email.trim()}
-                onPress={() => void resendVerificationEmail()}
-                style={styles.toggleButton}
-              >
-                <Text style={styles.toggleText}>Resend verification email</Text>
-              </Pressable>
-            ) : null}
-
             {isRegistering && !isRequestingReset ? (
               <TextInput
                 accessibilityLabel="Your name"
@@ -701,6 +697,20 @@ export default function HomeScreen() {
               textContentType="emailAddress"
               value={email}
             />
+            {!isRequestingReset ? (
+              <Pressable
+                accessibilityRole="button"
+                disabled={loading || !email.trim()}
+                onPress={() => void resendVerificationEmail()}
+                style={styles.toggleButton}
+              >
+                <Text style={styles.toggleText}>
+                  {isRegistering
+                    ? "Send verification email"
+                    : "Resend verification email"}
+                </Text>
+              </Pressable>
+            ) : null}
             {!isRequestingReset ? (
               <TextInput
                 accessibilityLabel="Password"

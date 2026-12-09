@@ -9,6 +9,9 @@ shared-package boundaries, local infrastructure, and architecture
 documentation. Phase 2 adds verified accounts, revocable sessions, and
 organization profiles and memberships. Phase 3 adds an opt-in business
 directory, organization connections, and connection-scoped announcements.
+Phase 4 adds versioned canonical document exchange (`invoice`, `purchase_order`,
+`quotation`, `receipt`, `credit_note`), connection-scoped delivery,
+acknowledgements/rejections, idempotency keys, and document event history.
 This is an early foundation, not a production-ready business platform.
 
 ## Architecture
@@ -119,15 +122,17 @@ PostgreSQL connection pool, versioned schema migrations, account registration
 and email verification, password login/reset, revocable sessions, organization
 profile editing and member management, opt-in business discovery, owner/admin
 connection requests, shared supplier/customer/partner labels, scoped
-announcements, server-side roles, shared packages, local PostgreSQL/Redis
-services, and architecture/setup documentation.
+announcements, versioned document exchange (drafts, delivery,
+acknowledgements/rejections, idempotency, event history), server-side roles,
+shared packages, local PostgreSQL/Redis services, and architecture/setup
+documentation.
 
 Not included: configured email-provider credentials, MFA flows, invitations
-to unregistered users, organization ownership transfer, document exchange,
-real provider connectors, message delivery, background jobs, offline sync, or
-transaction processing. The per-process rate limiter, database migrations,
-and Phase 2/3 features still need production operational/security review
-before real business data is used.
+to unregistered users, organization ownership transfer, object-storage
+attachment uploads, real provider connectors, message delivery, background jobs,
+offline sync, or transaction processing. The per-process rate limiter, database
+migrations, and Phase 2–4 features still need production operational/security
+review before real business data is used.
 
 See [the roadmap](docs/architecture/roadmap.md) and [the architecture
 overview](docs/architecture/overview.md) for the next steps and known risks.

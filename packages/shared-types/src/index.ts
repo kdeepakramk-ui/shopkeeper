@@ -63,7 +63,11 @@ export interface BusinessDirectoryEntry {
 export type RelationshipType = "supplier" | "customer" | "partner" | "other";
 
 export type ConnectionStatus =
-  "pending" | "accepted" | "declined" | "cancelled" | "disconnected";
+  | "pending"
+  | "accepted"
+  | "declined"
+  | "cancelled"
+  | "disconnected";
 
 export interface BusinessConnection {
   id: string;
@@ -91,4 +95,97 @@ export interface NetworkActivity {
     | "announcement";
   content: string | null;
   createdAt: string;
+}
+
+export type DocumentType =
+  | "invoice"
+  | "purchase_order"
+  | "quotation"
+  | "receipt"
+  | "credit_note";
+
+export type DocumentStatus =
+  | "draft"
+  | "sent"
+  | "delivered"
+  | "acknowledged"
+  | "rejected"
+  | "cancelled";
+
+export type DocumentEventType =
+  | "created"
+  | "updated"
+  | "sent"
+  | "delivered"
+  | "acknowledged"
+  | "rejected"
+  | "cancelled";
+
+export interface DocumentLineItem {
+  id: string;
+  lineNumber: number;
+  description: string;
+  sku: string | null;
+  quantity: string;
+  unitPrice: string;
+  taxAmount: string;
+  discountAmount: string;
+  lineTotal: string;
+}
+
+export interface DocumentAttachmentSummary {
+  id: string;
+  fileName: string;
+  mimeType: string;
+  sizeBytes: number;
+  checksumSha256: string;
+  createdAt: string;
+}
+
+export interface DocumentEvent {
+  id: string;
+  documentId: string;
+  actorOrganizationId: string;
+  actorOrganizationName: string;
+  actorUserId: string;
+  actorDisplayName: string;
+  eventType: DocumentEventType;
+  note: string | null;
+  createdAt: string;
+}
+
+export interface BusinessDocument {
+  id: string;
+  schemaVersion: number;
+  documentType: DocumentType;
+  documentNumber: string;
+  connectionId: string | null;
+  issuerOrganization: { id: string; name: string };
+  recipientOrganization: { id: string; name: string };
+  issueDate: string;
+  dueDate: string | null;
+  currency: string;
+  subtotalAmount: string;
+  taxTotalAmount: string;
+  discountTotalAmount: string;
+  totalAmount: string;
+  notes: string | null;
+  status: DocumentStatus;
+  sourceSystem: string | null;
+  externalReferenceId: string | null;
+  sentAt: string | null;
+  deliveredAt: string | null;
+  acknowledgedAt: string | null;
+  rejectedAt: string | null;
+  rejectionReason: string | null;
+  cancelledAt: string | null;
+  createdByUserId: string;
+  createdAt: string;
+  updatedAt: string;
+  items: DocumentLineItem[];
+  attachments: DocumentAttachmentSummary[];
+}
+
+export interface DocumentDetail extends BusinessDocument {
+  events: DocumentEvent[];
 }

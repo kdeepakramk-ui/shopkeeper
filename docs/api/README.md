@@ -47,3 +47,24 @@ verification tokens are never returned by the API.
 The requester chooses a shared `supplier`, `customer`, `partner`, or `other`
 relationship label. Owners and admins can manage network actions; all active
 members of either organization can read its connection and activity records.
+
+## Phase 4 routes (Document exchange)
+
+- `GET /api/documents/organizations/:organizationId`: list sent and non-draft
+  received documents for the organization (optional `direction`, `status`,
+  `documentType` filters).
+- `POST /api/documents/organizations/:organizationId`: create a `draft`
+  document (`invoice`, `purchase_order`, `quotation`, `receipt`, or
+  `credit_note`) targeting an accepted connection. Supports `Idempotency-Key`.
+- `GET /api/documents/organizations/:organizationId/:documentId`: retrieve a
+  document with line items, attachment summaries, and `document_events`.
+- `PATCH /api/documents/organizations/:organizationId/:documentId`: edit a
+  `draft` document before sending; locked once sent.
+- `POST /api/documents/organizations/:organizationId/:documentId/send`:
+  deliver a draft over the accepted connection (owner/admin only; supports
+  `Idempotency-Key`).
+- `POST /api/documents/organizations/:organizationId/:documentId/acknowledge`
+  and `/reject`: recipient owner/admin acknowledges or rejects a delivered
+  document (supports `Idempotency-Key`).
+- `POST /api/documents/organizations/:organizationId/:documentId/cancel`:
+  issuer owner/admin cancels a draft or unacknowledged document.

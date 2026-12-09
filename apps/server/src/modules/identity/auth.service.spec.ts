@@ -280,12 +280,46 @@ describe("AuthService", () => {
 
     expect(result.refreshToken).not.toBe(oldToken);
     expect(result.accessToken).toBe("access-token");
+    expect(result.user).toEqual({
+      id: "user-1",
+      email: "owner@example.com",
+      displayName: "Shop Owner",
+    });
     const tokenInsert = client.query.mock.calls.find(([query]) =>
       String(query).includes("INSERT INTO auth_session_tokens"),
     );
     expect(tokenInsert?.[1][0]).toBe(hashToken(result.refreshToken));
     expect(tokenInsert?.[1][0]).not.toBe(result.refreshToken);
     expect(client.query).toHaveBeenLastCalledWith("COMMIT");
+  });
+
+  it("authenticates the user with the user id, not the session id", async () => {
+    jwt.verifyAsync.mockResolvedValue({ sub: "user-1", sid: "session-1" });
+    pool.query.mockResolvedValue({
+      rows: [
+        {
+          id: "session-1",
+          user_id: "user-1",
+          email: "owner@example.com",
+          display_name: "Shop Owner",
+          current_refresh_token_hash: "refresh-hash",
+          expires_at: new Date(Date.now() + 60_000),
+          revoked_at: null,
+          disabled_at: null,
+        },
+      ],
+    });
+
+    await expect(
+      service.authenticateAccessToken("access-token"),
+    ).resolves.toEqual({
+      user: {
+        id: "user-1",
+        email: "owner@example.com",
+        displayName: "Shop Owner",
+      },
+      sessionId: "session-1",
+    });
   });
 
   it("revokes the session when a previously rotated token is replayed", async () => {

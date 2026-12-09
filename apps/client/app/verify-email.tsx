@@ -8,24 +8,26 @@ import {
   TextInput,
   View,
 } from "react-native";
-import { Link, useLocalSearchParams, useRouter } from "expo-router";
+import { Link, useLocalSearchParams } from "expo-router";
 import { verifyEmail } from "../services/auth";
+
+function getTokenValue(token: string | string[] | undefined): string {
+  return Array.isArray(token) ? (token[0] ?? "") : (token ?? "");
+}
 
 export default function VerifyEmailScreen() {
   const params = useLocalSearchParams<{ token?: string | string[] }>();
-  const router = useRouter();
-  const [token, setToken] = useState("");
+  const [token, setToken] = useState(() => getTokenValue(params.token));
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    const value = Array.isArray(params.token) ? params.token[0] : params.token;
+    const value = getTokenValue(params.token);
     if (value) {
       setToken(value);
-      router.setParams({ token: undefined });
     }
-  }, [params.token, router]);
+  }, [params.token]);
 
   const submit = async () => {
     setLoading(true);

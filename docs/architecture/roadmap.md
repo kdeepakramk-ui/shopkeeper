@@ -36,10 +36,18 @@
   network activity. Production migration and access-control review remain
   required.
 
-## Phase 4 — Document exchange
+## Phase 4 — Document exchange (implemented)
 
-- Versioned internal document schemas, normalized persistence, delivery,
-  acknowledgement, idempotency, and audit history.
+- Versioned canonical document schema (`schema_version = 1`) for invoices,
+  purchase orders, quotations, receipts, and credit notes with normalized
+  `NUMERIC(19, 4)` line-item and document totals.
+- Connection-scoped delivery, recipient acknowledgement/rejection, issuer
+  cancellation, draft-only mutability, `Idempotency-Key` deduplication, and an
+  append-only `document_events` audit trail.
+- Migration `003_document_exchange.sql` adds `documents`, `document_items`,
+  `document_attachments` metadata, `document_events`, and
+  `document_idempotency_keys`. Object-storage upload wiring for attachments
+  remains deferred until MinIO/S3 is configured.
 
 ## Phase 5 — Integrations
 

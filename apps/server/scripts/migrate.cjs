@@ -17,6 +17,13 @@ const migrations = [
       "../../../infrastructure/migrations/002_business_network.sql",
     ),
   },
+  {
+    id: "003_document_exchange",
+    path: resolve(
+      __dirname,
+      "../../../infrastructure/migrations/003_document_exchange.sql",
+    ),
+  },
 ];
 
 async function main() {

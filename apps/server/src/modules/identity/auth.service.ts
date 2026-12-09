@@ -207,7 +207,7 @@ export class AuthService {
       return {
         accessToken,
         refreshToken: rawNextToken,
-        user: toAuthUser(session),
+        user: toAuthUserFromSession(session),
       };
     } catch (error) {
       if (error instanceof UnauthorizedException) {
@@ -563,7 +563,10 @@ export class AuthService {
       throw new UnauthorizedException("Invalid or expired access token.");
     }
 
-    return { user: toAuthUser(session), sessionId: session.id };
+    return {
+      user: toAuthUserFromSession(session),
+      sessionId: session.id,
+    };
   }
 
   private async createSession(
@@ -626,6 +629,14 @@ function toAuthUser(
     id: user.id,
     email: user.email,
     displayName: user.display_name,
+  };
+}
+
+function toAuthUserFromSession(session: SessionRow): AuthUser {
+  return {
+    id: session.user_id,
+    email: session.email,
+    displayName: session.display_name,
   };
 }
 

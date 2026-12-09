@@ -87,6 +87,7 @@ server processing.
   management.
 - `/api/network/*`: opt-in discovery, connection lifecycle, and scoped
   activity/announcements.
+- `/api/documents/*`: versioned canonical business documents, draft authoring,
+  connection-scoped delivery, acknowledgements, and event history.
 
-Documents, integrations, messaging, and transaction automation endpoints do
-not exist yet.
+Integrations, messaging, and transaction automation endpoints do not exist yet.
